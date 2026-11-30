@@ -9,41 +9,35 @@ struct SettingsView: View {
     var body: some View {
         NavigationStack {
             Form {
-                Section("Assistance") {
-                    Toggle("Highlight conflicts", isOn: $viewModel.highlightConflicts)
-                    Toggle("Highlight same number", isOn: $viewModel.highlightSameNumber)
-                    Toggle("Auto-remove pencil marks", isOn: $viewModel.autoRemoveNotes)
+                Section(L10n.t("settings.assistance")) {
+                    Toggle(L10n.t("settings.highlightConflicts"), isOn: $viewModel.highlightConflicts)
+                    Toggle(L10n.t("settings.highlightSame"), isOn: $viewModel.highlightSameNumber)
+                    Toggle(L10n.t("settings.autoRemoveNotes"), isOn: $viewModel.autoRemoveNotes)
                 }
 
                 Section {
-                    Toggle("Limit mistakes (3 strikes)", isOn: $viewModel.limitMistakes)
+                    Toggle(L10n.t("settings.limitMistakes"), isOn: $viewModel.limitMistakes)
                 } header: {
-                    Text("Challenge")
+                    Text(L10n.t("settings.challenge"))
                 } footer: {
-                    Text("When on, a game ends after three incorrect entries.")
+                    Text(L10n.t("settings.limitMistakes.footer"))
                 }
 
-                Section("About") {
-                    LabeledContent("Version", value: appVersion)
-                    LabeledContent("Age rating", value: "14+")
-                    Text("Sudoku puzzles are generated on your device with a guaranteed unique solution. Scores and history are stored only on this iPhone and never leave it.")
+                Section(L10n.t("tab.about")) {
+                    LabeledContent(L10n.t("about.version"), value: AppInfo.displayVersion)
+                    LabeledContent(L10n.t("settings.ageRating"), value: "14+")
+                    Text(L10n.t("settings.aboutText"))
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                 }
             }
-            .navigationTitle("Settings")
+            .navigationTitle(L10n.t("settings.title"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
-                    Button("Done") { dismiss() }
+                    Button(L10n.t("common.done")) { dismiss() }
                 }
             }
         }
-    }
-
-    private var appVersion: String {
-        let v = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1.0"
-        let b = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "1"
-        return "\(v) (\(b))"
     }
 }

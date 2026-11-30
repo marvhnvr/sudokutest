@@ -4,8 +4,10 @@ import SwiftUI
 /// conflict colouring, and the thicker 3×3 box borders.
 struct BoardView: View {
     @EnvironmentObject private var viewModel: GameViewModel
+    @EnvironmentObject private var progression: ProgressionStore
 
     var body: some View {
+        let skin = viewModel.currentSkin
         GeometryReader { geo in
             let side = min(geo.size.width, geo.size.height)
             let cell = side / 9
@@ -27,13 +29,15 @@ struct BoardView: View {
                             && selectedValue != 0
                             && viewModel.values[idx] == selectedValue,
                         isConflict: conflicts.contains(idx),
+                        surface: skin.surface,
+                        accent: skin.accent ?? Color.accentColor,
                         size: cell
                     )
                     .position(x: (CGFloat(c) + 0.5) * cell, y: (CGFloat(r) + 0.5) * cell)
                     .onTapGesture { viewModel.selectCell(idx) }
                 }
 
-                gridLines(cell: cell, side: side)
+                gridLines(cell: cell, side: side, skin: skin)
             }
             .frame(width: side, height: side)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -48,7 +52,7 @@ struct BoardView: View {
         return r1 == r2 || c1 == c2 || sameBox
     }
 
-    private func gridLines(cell: CGFloat, side: CGFloat) -> some View {
+    private func gridLines(cell: CGFloat, side: CGFloat, skin: BackgroundSkin) -> some View {
         Path { path in
             for i in 0...9 {
                 let pos = CGFloat(i) * cell
@@ -56,7 +60,7 @@ struct BoardView: View {
                 path.move(to: CGPoint(x: 0, y: pos)); path.addLine(to: CGPoint(x: side, y: pos))
             }
         }
-        .stroke(Color(.separator), lineWidth: 1)
+        .stroke(skin.line.opacity(skin.gridLine == nil ? 1 : 0.35), lineWidth: 1)
         .overlay(
             Path { path in
                 for i in stride(from: 0, through: 9, by: 3) {
@@ -65,7 +69,7 @@ struct BoardView: View {
                     path.move(to: CGPoint(x: 0, y: pos)); path.addLine(to: CGPoint(x: side, y: pos))
                 }
             }
-            .stroke(Color.primary, lineWidth: 2)
+            .stroke(skin.boxLine, lineWidth: 2)
         )
         .allowsHitTesting(false)
     }
@@ -80,6 +84,8 @@ private struct CellView: View {
     let isPeer: Bool
     let isSameValue: Bool
     let isConflict: Bool
+    let surface: Color
+    let accent: Color
     let size: CGFloat
 
     var body: some View {
@@ -96,22 +102,22 @@ private struct CellView: View {
         .frame(width: size, height: size)
         .overlay(
             Rectangle()
-                .strokeBorder(Color.accentColor, lineWidth: isSelected ? 2.5 : 0)
+                .strokeBorder(accent, lineWidth: isSelected ? 2.5 : 0)
         )
     }
 
     private var background: some View {
         Group {
             if isSelected {
-                Color.accentColor.opacity(0.28)
+                accent.opacity(0.28)
             } else if isConflict {
                 Color.red.opacity(0.18)
             } else if isSameValue {
-                Color.accentColor.opacity(0.14)
+                accent.opacity(0.14)
             } else if isPeer {
-                Color.accentColor.opacity(0.07)
+                accent.opacity(0.07)
             } else {
-                Color(.systemBackground)
+                surface
             }
         }
     }
@@ -119,7 +125,7 @@ private struct CellView: View {
     private var textColor: Color {
         if isConflict { return .red }
         if isGiven { return .primary }
-        return .accentColor
+        return accent
     }
 
     private var notesGrid: some View {

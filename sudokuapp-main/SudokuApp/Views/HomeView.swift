@@ -12,12 +12,23 @@ struct HomeView: View {
                 VStack(spacing: 24) {
                     header
 
+                    NavigationLink { SkinsView() } label: {
+                        VStack(alignment: .leading, spacing: 6) {
+                            ProfileCard()
+                            Label(L10n.t("home.skinsRewards"), systemImage: "paintpalette.fill")
+                                .font(.caption.weight(.semibold))
+                                .foregroundStyle(.tint)
+                                .padding(.leading, 4)
+                        }
+                    }
+                    .buttonStyle(.plain)
+
                     if viewModel.hasResumableGame {
                         continueCard
                     }
 
                     VStack(alignment: .leading, spacing: 12) {
-                        Text("New Game")
+                        Text(L10n.t("home.newGame"))
                             .font(.title3.bold())
                             .frame(maxWidth: .infinity, alignment: .leading)
                         ForEach(Difficulty.allCases) { level in
@@ -36,7 +47,7 @@ struct HomeView: View {
                     Button { showSettings = true } label: {
                         Image(systemName: "gearshape.fill")
                     }
-                    .accessibilityLabel("Settings")
+                    .accessibilityLabel(L10n.t("settings.title"))
                 }
             }
             .sheet(isPresented: $showSettings) { SettingsView() }
@@ -48,7 +59,7 @@ struct HomeView: View {
             Image(systemName: "square.grid.3x3.fill")
                 .font(.system(size: 52))
                 .foregroundStyle(.tint)
-            Text("Train your brain, one grid at a time.")
+            Text(L10n.t("home.tagline"))
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
         }
@@ -65,7 +76,7 @@ struct HomeView: View {
                     .font(.system(size: 34))
                     .foregroundStyle(.tint)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("Continue")
+                    Text(L10n.t("home.continue"))
                         .font(.headline)
                         .foregroundStyle(.primary)
                     Text(continueSubtitle)
@@ -85,9 +96,9 @@ struct HomeView: View {
     /// are coming back to before tapping.
     private var continueSubtitle: String {
         if let saved = viewModel.savedGameSummary {
-            return "\(saved.difficulty.title) · \(saved.elapsed)"
+            return "\(saved.title) · \(saved.elapsed)"
         }
-        return "Resume your game in progress"
+        return L10n.t("home.continue.fallback")
     }
 }
 

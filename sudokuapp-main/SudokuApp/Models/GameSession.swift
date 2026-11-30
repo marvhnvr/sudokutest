@@ -32,4 +32,5 @@ struct ActiveGame: Codable, Equatable {
     var elapsedSeconds: Int
     var mistakes: Int
     var hintsUsed: Int
+    var levelID: Int? = nil    // set when the game is a campaign level
 }

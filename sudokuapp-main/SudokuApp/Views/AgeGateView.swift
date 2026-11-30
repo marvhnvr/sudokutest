@@ -17,7 +17,7 @@ struct AgeGateView: View {
             VStack(spacing: 10) {
                 Text("Sudoku")
                     .font(.largeTitle.bold())
-                Text("This app is intended for players aged 14 and over.")
+                Text(L10n.t("age.text"))
                     .font(.body)
                     .multilineTextAlignment(.center)
                     .foregroundStyle(.secondary)
@@ -30,14 +30,14 @@ struct AgeGateView: View {
                 Button {
                     viewModel.isAgeConfirmed = true
                 } label: {
-                    Text("I am 14 or older")
+                    Text(L10n.t("age.confirm"))
                         .font(.headline)
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 16)
                 }
                 .buttonStyle(.borderedProminent)
 
-                Text("A quick confirmation is all that's needed — no ID and no verification.")
+                Text(L10n.t("age.note"))
                     .font(.caption)
                     .foregroundStyle(.tertiary)
                     .multilineTextAlignment(.center)

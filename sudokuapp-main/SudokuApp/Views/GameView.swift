@@ -4,6 +4,7 @@ import SwiftUI
 /// (undo, erase, notes, hint).
 struct GameView: View {
     @EnvironmentObject private var viewModel: GameViewModel
+    @EnvironmentObject private var progression: ProgressionStore
     @State private var showQuitConfirm = false
 
     var body: some View {
@@ -18,13 +19,15 @@ struct GameView: View {
         .padding(.top, 8)
         .padding(.bottom, 12)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(Color(.systemGroupedBackground))
+        .background(SkinBackground(skin: viewModel.currentSkin))
+        .tint(viewModel.currentSkin.accent)
+        .preferredColorScheme(viewModel.currentSkin.scheme)
         .toolbar(.hidden, for: .navigationBar)
-        .confirmationDialog("Leave this game?", isPresented: $showQuitConfirm, titleVisibility: .visible) {
-            Button("Save & Quit") { viewModel.quitToHome() }
-            Button("Keep Playing", role: .cancel) {}
+        .confirmationDialog(L10n.t("game.leave"), isPresented: $showQuitConfirm, titleVisibility: .visible) {
+            Button(L10n.t("game.saveQuit")) { viewModel.quitToHome() }
+            Button(L10n.t("home.continue"), role: .cancel) {}
         } message: {
-            Text("Your progress is saved so you can continue later.")
+            Text(L10n.t("game.leave.message"))
         }
     }
 
@@ -35,18 +38,18 @@ struct GameView: View {
             Button { showQuitConfirm = true } label: {
                 Image(systemName: "chevron.left").font(.headline)
             }
-            .accessibilityLabel("Back")
+            .accessibilityLabel(L10n.t("common.back"))
 
             Spacer()
 
-            Label(viewModel.difficulty.title, systemImage: viewModel.difficulty.symbol)
+            Label(titleText, systemImage: viewModel.difficulty.symbol)
                 .font(.subheadline.weight(.semibold))
                 .foregroundStyle(viewModel.difficulty.tint)
 
             Spacer()
 
             HStack(spacing: 14) {
-                if viewModel.mistakes > 0 || viewModel.limitMistakes {
+                if viewModel.mistakes > 0 || viewModel.mistakeCap != nil {
                     Label(mistakeText, systemImage: "xmark.circle")
                         .font(.subheadline.monospacedDigit())
                         .foregroundStyle(.red)
@@ -63,7 +66,12 @@ struct GameView: View {
     }
 
     private var mistakeText: String {
-        viewModel.limitMistakes ? "\(viewModel.mistakes)/\(viewModel.mistakeLimit)" : "\(viewModel.mistakes)"
+        viewModel.mistakeCap.map { "\(viewModel.mistakes)/\($0)" } ?? "\(viewModel.mistakes)"
+    }
+
+    private var titleText: String {
+        if let level = viewModel.activeLevel { return L10n.t("game.levelTitle", level.id, level.difficulty.title) }
+        return viewModel.difficulty.title
     }
 
     // MARK: Board
@@ -72,15 +80,29 @@ struct GameView: View {
         ZStack {
             BoardView()
                 .padding(4)
-                .background(Color(.systemBackground), in: RoundedRectangle(cornerRadius: 8))
-                .blur(radius: viewModel.isPaused ? 14 : 0)
+                .background(viewModel.currentSkin.surface, in: RoundedRectangle(cornerRadius: 8))
+                .blur(radius: (viewModel.isPaused || viewModel.isGameOver) ? 14 : 0)
 
             if viewModel.isPaused {
                 VStack(spacing: 12) {
                     Image(systemName: "pause.circle.fill").font(.system(size: 50))
-                    Text("Paused").font(.title2.bold())
-                    Button("Resume") { viewModel.togglePause() }
+                    Text(L10n.t("game.paused")).font(.title2.bold())
+                    Button(L10n.t("game.resume")) { viewModel.togglePause() }
                         .buttonStyle(.borderedProminent)
+                }
+                .foregroundStyle(.primary)
+            }
+
+            if viewModel.isGameOver {
+                VStack(spacing: 12) {
+                    Image(systemName: "xmark.octagon.fill").font(.system(size: 50)).foregroundStyle(.red)
+                    Text(viewModel.activeLevel == nil ? L10n.t("game.over") : L10n.t("game.levelFailed"))
+                        .font(.title2.bold())
+                    Text(L10n.t("game.tooManyMistakes")).font(.subheadline).foregroundStyle(.secondary)
+                    Button(L10n.t("game.retry")) { viewModel.retry() }
+                        .buttonStyle(.borderedProminent)
+                    Button(L10n.t("common.back")) { viewModel.quitToHome() }
+                        .buttonStyle(.bordered)
                 }
                 .foregroundStyle(.primary)
             }
@@ -91,12 +113,12 @@ struct GameView: View {
 
     private var actionRow: some View {
         HStack(spacing: 0) {
-            ActionButton(title: "Undo", symbol: "arrow.uturn.backward") { viewModel.undo() }
-            ActionButton(title: "Erase", symbol: "eraser") { viewModel.erase() }
-            ActionButton(title: "Notes",
+            ActionButton(title: L10n.t("game.undo"), symbol: "arrow.uturn.backward") { viewModel.undo() }
+            ActionButton(title: L10n.t("game.erase"), symbol: "eraser") { viewModel.erase() }
+            ActionButton(title: L10n.t("game.notes"),
                          symbol: viewModel.isNotesMode ? "pencil.circle.fill" : "pencil.circle",
                          highlighted: viewModel.isNotesMode) { viewModel.toggleNotesMode() }
-            ActionButton(title: "Hint", symbol: "lightbulb",
+            ActionButton(title: L10n.t("game.hint"), symbol: "lightbulb",
                          badge: viewModel.hintsUsed > 0 ? "\(viewModel.hintsUsed)" : nil) {
                 viewModel.useHint()
             }
@@ -141,6 +163,7 @@ private struct ActionButton: View {
 /// and disables itself once all nine are on the board.
 private struct NumberPad: View {
     @EnvironmentObject private var viewModel: GameViewModel
+    @EnvironmentObject private var progression: ProgressionStore
     let onTap: (Int) -> Void
 
     var body: some View {
@@ -157,7 +180,7 @@ private struct NumberPad: View {
                     }
                     .frame(maxWidth: .infinity, minHeight: 56)
                     .padding(.vertical, 6)
-                    .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 10))
+                    .background(viewModel.currentSkin.surface.opacity(0.9), in: RoundedRectangle(cornerRadius: 10))
                 }
                 .buttonStyle(.plain)
                 .disabled(remaining == 0)

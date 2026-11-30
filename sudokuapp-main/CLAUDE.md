@@ -27,10 +27,10 @@ Run in the simulator and screenshot (the home/game screens sit behind the one-ti
 ```bash
 xcrun simctl boot "iPhone 17"
 APP=$(find ~/Library/Developer/Xcode/DerivedData/SudokuApp-*/Build/Products/Debug-iphonesimulator -maxdepth 1 -name SudokuApp.app | head -1)
-xcrun simctl install "iPhone 17" "$APP" && xcrun simctl launch "iPhone 17" com.tertiaryinfotech.sudokuapp
+xcrun simctl install "iPhone 17" "$APP" && xcrun simctl launch "iPhone 17" com.marvinhische.sudokuapp
 xcrun simctl io "iPhone 17" screenshot /tmp/shot.png
 # To skip the age gate, seed the default in the app's data container before launch:
-#   PlistBuddy -c "Add :SudokuApp.ageConfirmed bool true" <container>/Library/Preferences/com.tertiaryinfotech.sudokuapp.plist
+#   PlistBuddy -c "Add :SudokuApp.ageConfirmed bool true" <container>/Library/Preferences/com.marvinhische.sudokuapp.plist
 ```
 
 **Tests:** there is no XCTest target. The Sudoku engine is pure and self-contained, so the
@@ -64,6 +64,15 @@ SudokuApp/
   Resources/Assets.xcassets      AppIcon (1024, no alpha) + AccentColor
   Support/Info.plist, PrivacyInfo.xcprivacy
 ```
+
+## Campaign, rewards & skins
+
+- `CampaignCatalog` (Models/CampaignLevel.swift): 30 seeded levels in 4 chapters. Same seed ⇒
+  same puzzle (`SeededGenerator` + `SudokuEngine.generatePuzzle(targetClues:using:)`). Difficulty
+  rises via clue count, par time (3★) and mistake limit.
+- `ProgressionStore` (injected as environment object): level progress, XP/coins, unlocked and
+  equipped `BackgroundSkin`s — all JSON in UserDefaults. `RewardCalculator` computes stars/XP/coins.
+- Skins are applied to GameView/CompletionView (`SkinBackground`, board surface, grid lines, tint).
 
 ## Key behaviours
 

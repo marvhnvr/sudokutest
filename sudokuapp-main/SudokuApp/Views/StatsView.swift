@@ -15,13 +15,13 @@ struct StatsView: View {
         NavigationStack {
             List {
                 if let stats, stats.gamesPlayed > 0 {
-                    Section("Overview") {
-                        summaryRow("Games solved", "\(stats.gamesPlayed)", "checkmark.circle")
-                        summaryRow("Best score", "\(stats.bestScore)", "star.fill")
-                        summaryRow("Total score", "\(stats.totalScore)", "sum")
+                    Section(L10n.t("stats.overview")) {
+                        summaryRow(L10n.t("stats.solved"), "\(stats.gamesPlayed)", "checkmark.circle")
+                        summaryRow(L10n.t("stats.bestScore"), "\(stats.bestScore)", "star.fill")
+                        summaryRow(L10n.t("stats.totalScore"), "\(stats.totalScore)", "sum")
                     }
 
-                    Section("Best time") {
+                    Section(L10n.t("stats.bestTime")) {
                         ForEach(Difficulty.allCases) { level in
                             if let best = stats.bestTimeByDifficulty[level] {
                                 HStack {
@@ -36,7 +36,7 @@ struct StatsView: View {
                         }
                     }
 
-                    Section("History") {
+                    Section(L10n.t("stats.history")) {
                         ForEach(sessions) { session in
                             HistoryRow(session: session)
                         }
@@ -48,8 +48,8 @@ struct StatsView: View {
                             Image(systemName: "chart.bar")
                                 .font(.system(size: 44))
                                 .foregroundStyle(.secondary)
-                            Text("No games yet").font(.headline)
-                            Text("Solve a puzzle and your scores will appear here.")
+                            Text(L10n.t("stats.empty.title")).font(.headline)
+                            Text(L10n.t("stats.empty.text"))
                                 .font(.subheadline)
                                 .foregroundStyle(.secondary)
                                 .multilineTextAlignment(.center)
@@ -59,22 +59,22 @@ struct StatsView: View {
                     }
                 }
             }
-            .navigationTitle("Statistics")
+            .navigationTitle(L10n.t("stats.title"))
             .toolbar {
                 if !sessions.isEmpty {
                     ToolbarItem(placement: .topBarTrailing) {
                         Button(role: .destructive) { showClearConfirm = true } label: {
                             Image(systemName: "trash")
                         }
-                        .accessibilityLabel("Clear history")
+                        .accessibilityLabel(L10n.t("stats.clear"))
                     }
                 }
             }
-            .confirmationDialog("Clear all history?", isPresented: $showClearConfirm, titleVisibility: .visible) {
-                Button("Delete All", role: .destructive) {
+            .confirmationDialog(L10n.t("stats.clear.confirm"), isPresented: $showClearConfirm, titleVisibility: .visible) {
+                Button(L10n.t("stats.deleteAll"), role: .destructive) {
                     store.clearSessions(); reload()
                 }
-                Button("Cancel", role: .cancel) {}
+                Button(L10n.t("common.cancel"), role: .cancel) {}
             }
             .onAppear(perform: reload)
         }

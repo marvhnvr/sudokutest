@@ -1,15 +1,7 @@
 import SwiftUI
 
-/// About tab: what the app is, who makes it, the age guidance, and the version.
+/// Über-die-App-Tab: was die App ist, wer sie entwickelt und die Version.
 struct AboutView: View {
-    private let developerURL = URL(string: "https://www.tertiaryinfotech.com")!
-
-    private var versionString: String {
-        let info = Bundle.main.infoDictionary
-        let version = info?["CFBundleShortVersionString"] as? String ?? "1.0"
-        let build = info?["CFBundleVersion"] as? String ?? "1"
-        return "\(version) (\(build))"
-    }
 
     var body: some View {
         NavigationStack {
@@ -24,7 +16,7 @@ struct AboutView: View {
                             Text("Sudoku")
                                 .font(.title3.bold())
                         }
-                        Text("A clean, classic Sudoku for iPhone. Every puzzle is generated on your device with a guaranteed unique solution, across four difficulty levels with smart hints, pencil notes, and scoring. Your scores, times, and history are stored only on this iPhone and never leave it.")
+                        Text(L10n.t("about.description"))
                             .font(.subheadline)
                             .foregroundStyle(.secondary)
                     }
@@ -34,45 +26,30 @@ struct AboutView: View {
 
                     // Developer card
                     VStack(alignment: .leading, spacing: 8) {
-                        Text("DEVELOPER")
+                        Text(L10n.t("about.developer").uppercased())
                             .font(.caption.weight(.semibold))
                             .foregroundStyle(.secondary)
-                        VStack(alignment: .leading, spacing: 0) {
-                            Label("Tertiary Infotech Academy Pte Ltd", systemImage: "building.2.fill")
-                                .padding(.vertical, 14)
-                            Divider()
-                            Link(destination: developerURL) {
-                                Label("tertiaryinfotech.com", systemImage: "globe")
-                            }
+                        Label("Marvin Hische", systemImage: "person.fill")
                             .padding(.vertical, 14)
-                        }
-                        .padding(.horizontal, 18)
-                        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+                            .padding(.horizontal, 18)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
                     }
 
-                    // Age + version card
-                    VStack(alignment: .leading, spacing: 0) {
-                        HStack {
-                            Text("Age guidance")
-                            Spacer()
-                            Text("14+").foregroundStyle(.secondary)
-                        }
-                        .padding(.vertical, 14)
-                        Divider()
-                        HStack {
-                            Text("Version")
-                            Spacer()
-                            Text(versionString).foregroundStyle(.secondary)
-                        }
-                        .padding(.vertical, 14)
+                    // Version card
+                    HStack {
+                        Text(L10n.t("about.version"))
+                        Spacer()
+                        Text(AppInfo.displayVersion).foregroundStyle(.secondary)
                     }
+                    .padding(.vertical, 14)
                     .padding(.horizontal, 18)
                     .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
                 }
                 .padding(20)
             }
             .background(Color(.systemGroupedBackground))
-            .navigationTitle("About")
+            .navigationTitle(L10n.t("tab.about"))
         }
     }
 }
