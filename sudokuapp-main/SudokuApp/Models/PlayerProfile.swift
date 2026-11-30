@@ -42,6 +42,17 @@ enum PlayerRank: String, CaseIterable {
         }
     }
 
+    /// Anzeigename (lokalisiert); `rawValue` bleibt interner Bezeichner.
+    var title: String {
+        switch self {
+        case .rookie:     return L10n.t("rank.rookie")
+        case .thinker:    return L10n.t("rank.thinker")
+        case .tactician:  return L10n.t("rank.tactician")
+        case .strategist: return L10n.t("rank.strategist")
+        case .master:     return L10n.t("rank.master")
+        }
+    }
+
     var symbol: String {
         switch self {
         case .rookie:     return "leaf.fill"

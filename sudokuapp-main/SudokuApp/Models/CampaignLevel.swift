@@ -36,13 +36,13 @@ struct CampaignLevel: Identifiable, Hashable {
 enum CampaignCatalog {
 
     static let chapters: [CampaignChapter] = [
-        CampaignChapter(id: 1, title: "Getting Started", subtitle: "Learn the ropes",
+        CampaignChapter(id: 1, title: L10n.t("chapter.1.title"), subtitle: L10n.t("chapter.1.subtitle"),
                         symbol: "leaf.fill", skipStars: nil),
-        CampaignChapter(id: 2, title: "Logic Builder", subtitle: "Tighter clues, fewer slips",
+        CampaignChapter(id: 2, title: L10n.t("chapter.2.title"), subtitle: L10n.t("chapter.2.subtitle"),
                         symbol: "flame.fill", skipStars: 12),
-        CampaignChapter(id: 3, title: "Brain Teasers", subtitle: "Sparse grids, strict rules",
+        CampaignChapter(id: 3, title: L10n.t("chapter.3.title"), subtitle: L10n.t("chapter.3.subtitle"),
                         symbol: "bolt.fill", skipStars: 30),
-        CampaignChapter(id: 4, title: "Master Class", subtitle: "No margin for error",
+        CampaignChapter(id: 4, title: L10n.t("chapter.4.title"), subtitle: L10n.t("chapter.4.subtitle"),
                         symbol: "crown.fill", skipStars: 50)
     ]
 
@@ -51,29 +51,25 @@ enum CampaignCatalog {
         let difficulty: Difficulty
         let clues: (first: Int, last: Int)          // first → last level of the chapter
         let parFactor: (first: Double, last: Double) // × difficulty.parSeconds
-        let titles: [String]
+        let count: Int
     }
 
     private static let specs: [Spec] = [
         Spec(chapter: 1, difficulty: .easy, clues: (46, 40), parFactor: (1.0, 0.7),
-             titles: ["First Steps", "Warm Breeze", "Easy Does It", "Green Light",
-                      "Steady Hands", "Clear Sight", "Open Road"]),
+             count: 7),
         Spec(chapter: 2, difficulty: .medium, clues: (38, 32), parFactor: (0.9, 0.65),
-             titles: ["Crossroads", "Sharp Eyes", "Twin Paths", "Quiet Logic",
-                      "Chain Reaction", "Narrow Gate", "Deep Focus"]),
+             count: 7),
         Spec(chapter: 3, difficulty: .hard, clues: (31, 27), parFactor: (0.8, 0.6),
-             titles: ["Puzzle Box", "Tangled Roots", "Iron Will", "Hidden Pairs",
-                      "Long Shadows", "Knot Theory", "Razor Edge", "Last Riddle"]),
+             count: 8),
         Spec(chapter: 4, difficulty: .expert, clues: (26, 25), parFactor: (0.75, 0.5),
-             titles: ["Ascent", "Cold Fire", "No Mercy", "Mind Maze",
-                      "Zero Margin", "Grandmaster's Gate", "Eclipse", "The Final Grid"])
+             count: 8)
     ]
 
     static let levels: [CampaignLevel] = {
         var result: [CampaignLevel] = []
         for spec in specs {
             guard let chapter = chapters.first(where: { $0.id == spec.chapter }) else { continue }
-            let count = spec.titles.count
+            let count = spec.count
             for i in 0..<count {
                 let t = count > 1 ? Double(i) / Double(count - 1) : 0
                 let id = result.count + 1
@@ -84,7 +80,7 @@ enum CampaignCatalog {
                 result.append(CampaignLevel(
                     id: id,
                     chapter: chapter,
-                    title: spec.titles[i],
+                    title: L10n.t("level.\(id).title"),
                     difficulty: spec.difficulty,
                     seed: 20_240_000 &+ UInt64(id) &* 7_919,
                     targetClues: clues,

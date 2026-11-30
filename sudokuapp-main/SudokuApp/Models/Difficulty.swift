@@ -12,19 +12,19 @@ enum Difficulty: String, CaseIterable, Codable, Identifiable {
 
     var title: String {
         switch self {
-        case .easy:   return "Easy"
-        case .medium: return "Medium"
-        case .hard:   return "Hard"
-        case .expert: return "Expert"
+        case .easy:   return L10n.t("difficulty.easy.title")
+        case .medium: return L10n.t("difficulty.medium.title")
+        case .hard:   return L10n.t("difficulty.hard.title")
+        case .expert: return L10n.t("difficulty.expert.title")
         }
     }
 
     var subtitle: String {
         switch self {
-        case .easy:   return "Gentle warm-up"
-        case .medium: return "A balanced challenge"
-        case .hard:   return "For seasoned solvers"
-        case .expert: return "Ruthless. Good luck."
+        case .easy:   return L10n.t("difficulty.easy.subtitle")
+        case .medium: return L10n.t("difficulty.medium.subtitle")
+        case .hard:   return L10n.t("difficulty.hard.subtitle")
+        case .expert: return L10n.t("difficulty.expert.subtitle")
         }
     }
 

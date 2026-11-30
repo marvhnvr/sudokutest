@@ -15,7 +15,7 @@ struct StarRow: View {
             }
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(count) of \(total) stars")
+        .accessibilityLabel(L10n.t("stars.a11y", count, total))
     }
 }
 
@@ -26,9 +26,9 @@ struct RewardCard: View {
     var body: some View {
         VStack(spacing: 10) {
             HStack {
-                Text("Rewards").font(.headline)
+                Text(L10n.t("reward.title")).font(.headline)
                 if reward.isReplay {
-                    Text("Replay · 25%")
+                    Text(L10n.t("reward.replay"))
                         .font(.caption.weight(.semibold))
                         .padding(.horizontal, 8).padding(.vertical, 2)
                         .background(Color.secondary.opacity(0.2), in: Capsule())
@@ -48,7 +48,7 @@ struct RewardCard: View {
 
             Divider()
             HStack {
-                Text("Total").font(.subheadline.weight(.semibold))
+                Text(L10n.t("reward.total")).font(.subheadline.weight(.semibold))
                 Spacer()
                 Label("+\(reward.xp) XP", systemImage: "sparkles")
                 Label("+\(reward.coins)", systemImage: "circle.hexagongrid.fill")
@@ -57,13 +57,13 @@ struct RewardCard: View {
             .font(.subheadline.weight(.semibold).monospacedDigit())
 
             if reward.leveledUp {
-                banner("arrow.up.circle.fill", "Player level \(reward.newPlayerLevel)!", .green)
+                banner("arrow.up.circle.fill", L10n.t("reward.levelUp", reward.newPlayerLevel), .green)
             }
             if let rank = reward.newRank {
-                banner(rank.symbol, "New rank: \(rank.rawValue)", .purple)
+                banner(rank.symbol, L10n.t("reward.newRank", rank.title), .purple)
             }
             ForEach(reward.unlockedSkins) { skin in
-                banner("paintpalette.fill", "Skin unlocked: \(skin.name)", .blue)
+                banner("paintpalette.fill", L10n.t("reward.skinUnlocked", skin.name), .blue)
             }
         }
         .padding(16)
@@ -91,8 +91,8 @@ struct ProfileCard: View {
                 Image(systemName: p.rank.symbol)
                     .font(.title2).foregroundStyle(.tint)
                 VStack(alignment: .leading, spacing: 0) {
-                    Text(p.rank.rawValue).font(.headline)
-                    Text("Player level \(p.level)").font(.caption).foregroundStyle(.secondary)
+                    Text(p.rank.title).font(.headline)
+                    Text(L10n.t("profile.level", p.level)).font(.caption).foregroundStyle(.secondary)
                 }
                 Spacer()
                 Label("\(progression.totalStars)", systemImage: "star.fill")
@@ -103,7 +103,7 @@ struct ProfileCard: View {
             .font(.subheadline.weight(.semibold).monospacedDigit())
 
             ProgressView(value: p.levelProgress)
-            Text("\(p.xpToNextLevel) XP to level \(p.level + 1)")
+            Text(L10n.t("profile.toNext", p.xpToNextLevel, p.level + 1))
                 .font(.caption).foregroundStyle(.secondary)
         }
         .padding(16)

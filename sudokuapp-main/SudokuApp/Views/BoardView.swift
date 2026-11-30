@@ -7,7 +7,7 @@ struct BoardView: View {
     @EnvironmentObject private var progression: ProgressionStore
 
     var body: some View {
-        let skin = progression.selectedSkin
+        let skin = viewModel.currentSkin
         GeometryReader { geo in
             let side = min(geo.size.width, geo.size.height)
             let cell = side / 9

@@ -10,6 +10,10 @@ struct SkinsView: View {
         ScrollView {
             VStack(spacing: 18) {
                 ProfileCard()
+                Text(L10n.t("skins.note"))
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 LazyVGrid(columns: columns, spacing: 14) {
                     ForEach(BackgroundSkin.all) { skin in
                         SkinCard(skin: skin)
@@ -19,7 +23,7 @@ struct SkinsView: View {
             .padding(20)
         }
         .background(Color(.systemGroupedBackground))
-        .navigationTitle("Skins")
+        .navigationTitle(L10n.t("skins.title"))
         .navigationBarTitleDisplayMode(.inline)
     }
 }
@@ -49,10 +53,10 @@ private struct SkinCard: View {
 
     private func statusText(_ state: ProgressionStore.SkinState) -> String {
         switch state {
-        case .equipped: return "Equipped"
-        case .unlocked: return "Unlocked"
+        case .equipped: return L10n.t("skins.equipped")
+        case .unlocked: return L10n.t("skins.unlocked")
         case .lockedAutomatic(let text): return text
-        case .purchasable(let cost, _): return "Needs \(cost) coins"
+        case .purchasable(let cost, _): return L10n.t("skins.needs", cost)
         }
     }
 
@@ -60,15 +64,15 @@ private struct SkinCard: View {
     private func button(_ state: ProgressionStore.SkinState) -> some View {
         switch state {
         case .equipped:
-            Label("In use", systemImage: "checkmark.circle.fill")
+            Label(L10n.t("skins.inUse"), systemImage: "checkmark.circle.fill")
                 .font(.caption.weight(.semibold)).foregroundStyle(.tint)
         case .unlocked:
-            Button("Equip") { progression.equip(skin) }
+            Button(L10n.t("skins.equip")) { progression.equip(skin) }
                 .buttonStyle(.borderedProminent).controlSize(.small)
         case .lockedAutomatic:
-            Button("Locked") {}.buttonStyle(.bordered).controlSize(.small).disabled(true)
+            Button(L10n.t("levels.locked")) {}.buttonStyle(.bordered).controlSize(.small).disabled(true)
         case .purchasable(let cost, let affordable):
-            Button("Unlock · \(cost)") {
+            Button(L10n.t("skins.unlockFor", cost)) {
                 if progression.purchase(skin) { progression.equip(skin) }
             }
             .buttonStyle(.borderedProminent).controlSize(.small).disabled(!affordable)

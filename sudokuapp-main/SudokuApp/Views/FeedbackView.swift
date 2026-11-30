@@ -17,17 +17,17 @@ struct FeedbackView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 20) {
-                    Text("Found a bug, or have an idea for the game? We'd love to hear it.")
+                    Text(L10n.t("feedback.intro"))
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
 
-                    TextField("Title", text: $title)
+                    TextField(L10n.t("feedback.title"), text: $title)
                         .padding(14)
                         .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 12))
 
                     ZStack(alignment: .topLeading) {
                         if message.isEmpty {
-                            Text("Your message…")
+                            Text(L10n.t("feedback.placeholder"))
                                 .foregroundStyle(.secondary)
                                 .padding(.top, 22)
                                 .padding(.leading, 18)
@@ -40,7 +40,7 @@ struct FeedbackView: View {
                     }
 
                     Button(action: send) {
-                        Label("Send via WhatsApp", systemImage: "paperplane.fill")
+                        Label(L10n.t("feedback.send"), systemImage: "paperplane.fill")
                             .font(.headline)
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 14)
@@ -51,7 +51,7 @@ struct FeedbackView: View {
                 .padding(20)
             }
             .background(Color(.systemGroupedBackground))
-            .navigationTitle("Feedback")
+            .navigationTitle(L10n.t("tab.feedback"))
         }
     }
 

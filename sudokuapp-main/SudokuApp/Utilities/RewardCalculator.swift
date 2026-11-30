@@ -62,13 +62,13 @@ enum RewardCalculator {
         let flawless = hints == 0 && mistakes == 0
 
         if let level, let stars {
-            s.lines.append(.init(label: "Level cleared", xp: level.xpBase, coins: difficulty.coinBase))
-            s.lines.append(.init(label: "\(stars) star\(stars == 1 ? "" : "s")", xp: stars * 10, coins: stars * 5))
-            if flawless { s.lines.append(.init(label: "Flawless run", xp: 15, coins: 5)) }
-            if isFirstClear { s.lines.append(.init(label: "First clear", xp: 0, coins: 25)) }
+            s.lines.append(.init(label: L10n.t("reward.levelCleared"), xp: level.xpBase, coins: difficulty.coinBase))
+            s.lines.append(.init(label: stars == 1 ? L10n.t("reward.star.one") : L10n.t("reward.star.many", stars), xp: stars * 10, coins: stars * 5))
+            if flawless { s.lines.append(.init(label: L10n.t("reward.flawless"), xp: 15, coins: 5)) }
+            if isFirstClear { s.lines.append(.init(label: L10n.t("reward.firstClear"), xp: 0, coins: 25)) }
         } else {
-            s.lines.append(.init(label: "Puzzle solved", xp: difficulty.xpBase, coins: difficulty.coinBase / 2))
-            if flawless { s.lines.append(.init(label: "Flawless run", xp: 10, coins: 5)) }
+            s.lines.append(.init(label: L10n.t("reward.puzzleSolved"), xp: difficulty.xpBase, coins: difficulty.coinBase / 2))
+            if flawless { s.lines.append(.init(label: L10n.t("reward.flawless"), xp: 10, coins: 5)) }
         }
 
         var xp = s.lines.reduce(0) { $0 + $1.xp }

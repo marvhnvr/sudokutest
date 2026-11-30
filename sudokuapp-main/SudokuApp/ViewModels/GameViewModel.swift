@@ -49,6 +49,11 @@ final class GameViewModel: ObservableObject {
     /// Set when the mistake cap is hit; the board is frozen and GameView offers retry/quit.
     @Published private(set) var isGameOver = false
 
+    /// Visueller Stil: Kapitel-Theme im Kampagnenlevel (Winter/Frühling), sonst der Skin.
+    var currentSkin: BackgroundSkin {
+        activeLevel.flatMap { ChapterTheme.skin(for: $0) } ?? progression.selectedSkin
+    }
+
     /// Campaign levels enforce their own cap; free play uses the optional setting.
     var mistakeCap: Int? {
         if let level = activeLevel { return level.mistakeLimit }

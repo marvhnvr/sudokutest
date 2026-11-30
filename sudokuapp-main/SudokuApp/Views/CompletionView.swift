@@ -14,15 +14,15 @@ struct CompletionView: View {
                 Image(systemName: "checkmark.seal.fill")
                     .font(.system(size: 72))
                     .foregroundStyle(.tint)
-                Text("Solved!")
+                Text(L10n.t("done.solved"))
                     .font(.largeTitle.bold())
                 if let level = viewModel.lastReward?.level {
-                    Text("Level \(level.id) · \(level.title)")
+                    Text(L10n.t("done.levelTitle", level.id, level.title))
                         .font(.headline)
                         .foregroundStyle(level.difficulty.tint)
                     StarRow(count: viewModel.lastReward?.stars ?? 0, size: 34)
                 } else if let session {
-                    Text("\(session.difficulty.title) puzzle")
+                    Text(L10n.t("done.puzzle", session.difficulty.title))
                         .font(.headline)
                         .foregroundStyle(session.difficulty.tint)
                 }
@@ -32,9 +32,9 @@ struct CompletionView: View {
                 VStack(spacing: 0) {
                     ScoreBig(score: session.score)
                     Divider().padding(.vertical, 4)
-                    StatRow(label: "Time", value: session.formattedDuration, symbol: "clock")
-                    StatRow(label: "Hints used", value: "\(session.hintsUsed)", symbol: "lightbulb")
-                    StatRow(label: "Mistakes", value: "\(session.mistakes)", symbol: "xmark.circle")
+                    StatRow(label: L10n.t("done.time"), value: session.formattedDuration, symbol: "clock")
+                    StatRow(label: L10n.t("done.hints"), value: "\(session.hintsUsed)", symbol: "lightbulb")
+                    StatRow(label: L10n.t("done.mistakes"), value: "\(session.mistakes)", symbol: "xmark.circle")
                 }
                 .padding(20)
                 .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 18))
@@ -53,7 +53,7 @@ struct CompletionView: View {
                     Button {
                         viewModel.startLevel(next)
                     } label: {
-                        Text("Next level: \(next.title)")
+                        Text(L10n.t("done.next", next.title))
                             .font(.headline)
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 14)
@@ -64,7 +64,7 @@ struct CompletionView: View {
                     Button {
                         viewModel.startLevel(level)
                     } label: {
-                        Text("Replay level")
+                        Text(L10n.t("done.replay"))
                             .font(.headline)
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 14)
@@ -74,7 +74,7 @@ struct CompletionView: View {
                     Button {
                         viewModel.startNewGame(session.difficulty)
                     } label: {
-                        Text("Play again (\(session.difficulty.title))")
+                        Text(L10n.t("done.again", session.difficulty.title))
                             .font(.headline)
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 14)
@@ -84,7 +84,7 @@ struct CompletionView: View {
                 Button {
                     viewModel.screen = .home
                 } label: {
-                    Text("Home")
+                    Text(L10n.t("done.home"))
                         .font(.headline)
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 14)
@@ -95,9 +95,9 @@ struct CompletionView: View {
             .padding(.bottom, 24)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(SkinBackground(skin: progression.selectedSkin))
-        .tint(progression.selectedSkin.accent)
-        .preferredColorScheme(progression.selectedSkin.scheme)
+        .background(SkinBackground(skin: viewModel.currentSkin))
+        .tint(viewModel.currentSkin.accent)
+        .preferredColorScheme(viewModel.currentSkin.scheme)
     }
 }
 
@@ -108,7 +108,7 @@ private struct ScoreBig: View {
             Text("\(score)")
                 .font(.system(size: 52, weight: .bold, design: .rounded))
                 .foregroundStyle(.tint)
-            Text("POINTS")
+            Text(L10n.t("done.points"))
                 .font(.caption.weight(.semibold))
                 .foregroundStyle(.secondary)
                 .tracking(2)
