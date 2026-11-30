@@ -65,6 +65,15 @@ SudokuApp/
   Support/Info.plist, PrivacyInfo.xcprivacy
 ```
 
+## Campaign, rewards & skins
+
+- `CampaignCatalog` (Models/CampaignLevel.swift): 30 seeded levels in 4 chapters. Same seed ⇒
+  same puzzle (`SeededGenerator` + `SudokuEngine.generatePuzzle(targetClues:using:)`). Difficulty
+  rises via clue count, par time (3★) and mistake limit.
+- `ProgressionStore` (injected as environment object): level progress, XP/coins, unlocked and
+  equipped `BackgroundSkin`s — all JSON in UserDefaults. `RewardCalculator` computes stars/XP/coins.
+- Skins are applied to GameView/CompletionView (`SkinBackground`, board surface, grid lines, tint).
+
 ## Key behaviours
 
 - **Generation** (`SudokuEngine`): fill a random solved grid, then carve out cells while a

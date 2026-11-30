@@ -3,6 +3,7 @@ import SwiftUI
 /// Shown after a puzzle is solved: the score, the breakdown, and the next actions.
 struct CompletionView: View {
     @EnvironmentObject private var viewModel: GameViewModel
+    @EnvironmentObject private var progression: ProgressionStore
 
     var body: some View {
         let session = viewModel.lastSession
@@ -15,7 +16,12 @@ struct CompletionView: View {
                     .foregroundStyle(.tint)
                 Text("Solved!")
                     .font(.largeTitle.bold())
-                if let session {
+                if let level = viewModel.lastReward?.level {
+                    Text("Level \(level.id) · \(level.title)")
+                        .font(.headline)
+                        .foregroundStyle(level.difficulty.tint)
+                    StarRow(count: viewModel.lastReward?.stars ?? 0, size: 34)
+                } else if let session {
                     Text("\(session.difficulty.title) puzzle")
                         .font(.headline)
                         .foregroundStyle(session.difficulty.tint)
@@ -35,10 +41,36 @@ struct CompletionView: View {
                 .padding(.horizontal, 24)
             }
 
+            if let reward = viewModel.lastReward {
+                RewardCard(reward: reward)
+                    .padding(.horizontal, 24)
+            }
+
             Spacer()
 
             VStack(spacing: 12) {
-                if let session {
+                if let next = viewModel.lastReward?.level?.next, progression.isUnlocked(next) {
+                    Button {
+                        viewModel.startLevel(next)
+                    } label: {
+                        Text("Next level: \(next.title)")
+                            .font(.headline)
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 14)
+                    }
+                    .buttonStyle(.borderedProminent)
+                }
+                if let level = viewModel.lastReward?.level {
+                    Button {
+                        viewModel.startLevel(level)
+                    } label: {
+                        Text("Replay level")
+                            .font(.headline)
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 14)
+                    }
+                    .buttonStyle(.bordered)
+                } else if let session {
                     Button {
                         viewModel.startNewGame(session.difficulty)
                     } label: {
@@ -63,7 +95,9 @@ struct CompletionView: View {
             .padding(.bottom, 24)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(Color(.systemGroupedBackground))
+        .background(SkinBackground(skin: progression.selectedSkin))
+        .tint(progression.selectedSkin.accent)
+        .preferredColorScheme(progression.selectedSkin.scheme)
     }
 }
 

@@ -12,12 +12,23 @@ struct HomeView: View {
                 VStack(spacing: 24) {
                     header
 
+                    NavigationLink { SkinsView() } label: {
+                        VStack(alignment: .leading, spacing: 6) {
+                            ProfileCard()
+                            Label("Skins & rewards", systemImage: "paintpalette.fill")
+                                .font(.caption.weight(.semibold))
+                                .foregroundStyle(.tint)
+                                .padding(.leading, 4)
+                        }
+                    }
+                    .buttonStyle(.plain)
+
                     if viewModel.hasResumableGame {
                         continueCard
                     }
 
                     VStack(alignment: .leading, spacing: 12) {
-                        Text("New Game")
+                        Text("Free Play")
                             .font(.title3.bold())
                             .frame(maxWidth: .infinity, alignment: .leading)
                         ForEach(Difficulty.allCases) { level in
@@ -85,7 +96,7 @@ struct HomeView: View {
     /// are coming back to before tapping.
     private var continueSubtitle: String {
         if let saved = viewModel.savedGameSummary {
-            return "\(saved.difficulty.title) · \(saved.elapsed)"
+            return "\(saved.title) · \(saved.elapsed)"
         }
         return "Resume your game in progress"
     }

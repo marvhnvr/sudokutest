@@ -103,17 +103,23 @@ enum SudokuEngine {
 
     /// A random, fully-solved, valid grid.
     static func generateSolved() -> [Int] {
+        var rng = SystemRandomNumberGenerator()
+        return generateSolved(using: &rng)
+    }
+
+    /// A solved grid drawn from the given generator (seedable ⇒ reproducible).
+    static func generateSolved<G: RandomNumberGenerator>(using rng: inout G) -> [Int] {
         var g = [Int](repeating: 0, count: cellCount)
-        _ = fill(&g)
+        _ = fill(&g, &rng)
         return g
     }
 
-    private static func fill(_ g: inout [Int]) -> Bool {
+    private static func fill<G: RandomNumberGenerator>(_ g: inout [Int], _ rng: inout G) -> Bool {
         guard let (idx, candidates) = bestEmpty(g) else { return true }
         if candidates.isEmpty { return false }
-        for n in candidates.shuffled() {
+        for n in candidates.shuffled(using: &rng) {
             g[idx] = n
-            if fill(&g) { return true }
+            if fill(&g, &rng) { return true }
             g[idx] = 0
         }
         return false
@@ -123,10 +129,19 @@ enum SudokuEngine {
     /// Removal stops once `targetClues` givens remain (or no further cell can be removed
     /// while keeping uniqueness). Returns the puzzle, its solution, and the actual clue count.
     static func generatePuzzle(targetClues: Int) -> (puzzle: [Int], solution: [Int], clues: Int) {
-        let solution = generateSolved()
+        var rng = SystemRandomNumberGenerator()
+        return generatePuzzle(targetClues: targetClues, using: &rng)
+    }
+
+    /// Same as above but driven by an explicit generator, so a fixed seed always yields
+    /// the same puzzle (used for campaign levels).
+    static func generatePuzzle<G: RandomNumberGenerator>(targetClues: Int,
+                                                         using rng: inout G)
+        -> (puzzle: [Int], solution: [Int], clues: Int) {
+        let solution = generateSolved(using: &rng)
         var puzzle = solution
         var givens = cellCount
-        for idx in Array(0..<cellCount).shuffled() {
+        for idx in Array(0..<cellCount).shuffled(using: &rng) {
             if givens <= targetClues { break }
             let backup = puzzle[idx]
             puzzle[idx] = 0

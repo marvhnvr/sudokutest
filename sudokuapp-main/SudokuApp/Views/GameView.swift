@@ -4,6 +4,7 @@ import SwiftUI
 /// (undo, erase, notes, hint).
 struct GameView: View {
     @EnvironmentObject private var viewModel: GameViewModel
+    @EnvironmentObject private var progression: ProgressionStore
     @State private var showQuitConfirm = false
 
     var body: some View {
@@ -18,7 +19,9 @@ struct GameView: View {
         .padding(.top, 8)
         .padding(.bottom, 12)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(Color(.systemGroupedBackground))
+        .background(SkinBackground(skin: progression.selectedSkin))
+        .tint(progression.selectedSkin.accent)
+        .preferredColorScheme(progression.selectedSkin.scheme)
         .toolbar(.hidden, for: .navigationBar)
         .confirmationDialog("Leave this game?", isPresented: $showQuitConfirm, titleVisibility: .visible) {
             Button("Save & Quit") { viewModel.quitToHome() }
@@ -39,14 +42,14 @@ struct GameView: View {
 
             Spacer()
 
-            Label(viewModel.difficulty.title, systemImage: viewModel.difficulty.symbol)
+            Label(titleText, systemImage: viewModel.difficulty.symbol)
                 .font(.subheadline.weight(.semibold))
                 .foregroundStyle(viewModel.difficulty.tint)
 
             Spacer()
 
             HStack(spacing: 14) {
-                if viewModel.mistakes > 0 || viewModel.limitMistakes {
+                if viewModel.mistakes > 0 || viewModel.mistakeCap != nil {
                     Label(mistakeText, systemImage: "xmark.circle")
                         .font(.subheadline.monospacedDigit())
                         .foregroundStyle(.red)
@@ -63,7 +66,12 @@ struct GameView: View {
     }
 
     private var mistakeText: String {
-        viewModel.limitMistakes ? "\(viewModel.mistakes)/\(viewModel.mistakeLimit)" : "\(viewModel.mistakes)"
+        viewModel.mistakeCap.map { "\(viewModel.mistakes)/\($0)" } ?? "\(viewModel.mistakes)"
+    }
+
+    private var titleText: String {
+        if let level = viewModel.activeLevel { return "Level \(level.id) · \(level.difficulty.title)" }
+        return viewModel.difficulty.title
     }
 
     // MARK: Board
@@ -72,8 +80,8 @@ struct GameView: View {
         ZStack {
             BoardView()
                 .padding(4)
-                .background(Color(.systemBackground), in: RoundedRectangle(cornerRadius: 8))
-                .blur(radius: viewModel.isPaused ? 14 : 0)
+                .background(progression.selectedSkin.surface, in: RoundedRectangle(cornerRadius: 8))
+                .blur(radius: (viewModel.isPaused || viewModel.isGameOver) ? 14 : 0)
 
             if viewModel.isPaused {
                 VStack(spacing: 12) {
@@ -81,6 +89,20 @@ struct GameView: View {
                     Text("Paused").font(.title2.bold())
                     Button("Resume") { viewModel.togglePause() }
                         .buttonStyle(.borderedProminent)
+                }
+                .foregroundStyle(.primary)
+            }
+
+            if viewModel.isGameOver {
+                VStack(spacing: 12) {
+                    Image(systemName: "xmark.octagon.fill").font(.system(size: 50)).foregroundStyle(.red)
+                    Text(viewModel.activeLevel == nil ? "Out of moves" : "Level failed")
+                        .font(.title2.bold())
+                    Text("Too many mistakes.").font(.subheadline).foregroundStyle(.secondary)
+                    Button("Try again") { viewModel.retry() }
+                        .buttonStyle(.borderedProminent)
+                    Button("Back") { viewModel.quitToHome() }
+                        .buttonStyle(.bordered)
                 }
                 .foregroundStyle(.primary)
             }
@@ -141,6 +163,7 @@ private struct ActionButton: View {
 /// and disables itself once all nine are on the board.
 private struct NumberPad: View {
     @EnvironmentObject private var viewModel: GameViewModel
+    @EnvironmentObject private var progression: ProgressionStore
     let onTap: (Int) -> Void
 
     var body: some View {
@@ -157,7 +180,7 @@ private struct NumberPad: View {
                     }
                     .frame(maxWidth: .infinity, minHeight: 56)
                     .padding(.vertical, 6)
-                    .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 10))
+                    .background(progression.selectedSkin.surface.opacity(0.9), in: RoundedRectangle(cornerRadius: 10))
                 }
                 .buttonStyle(.plain)
                 .disabled(remaining == 0)

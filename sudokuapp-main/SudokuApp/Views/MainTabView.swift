@@ -7,6 +7,8 @@ struct MainTabView: View {
         TabView {
             HomeView()
                 .tabItem { Label("Home", systemImage: "house.fill") }
+            LevelsView()
+                .tabItem { Label("Levels", systemImage: "flag.checkered") }
             StatsView()
                 .tabItem { Label("Stats", systemImage: "chart.bar.fill") }
             FeedbackView()

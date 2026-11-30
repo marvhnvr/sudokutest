@@ -10,6 +10,7 @@ struct SudokuApp: App {
         WindowGroup {
             RootView()
                 .environmentObject(viewModel)
+                .environmentObject(viewModel.progression)
                 .preferredColorScheme(nil)   // follow the system appearance
 #if DEBUG
                 .onAppear {

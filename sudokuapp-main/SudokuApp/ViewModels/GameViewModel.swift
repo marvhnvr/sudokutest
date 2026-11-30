@@ -41,6 +41,20 @@ final class GameViewModel: ObservableObject {
 
     let mistakeLimit = 3
 
+    // MARK: Campaign & rewards
+    let progression = ProgressionStore()
+    /// The campaign level being played, or `nil` for free play.
+    @Published private(set) var activeLevel: CampaignLevel?
+    @Published private(set) var lastReward: RewardSummary?
+    /// Set when the mistake cap is hit; the board is frozen and GameView offers retry/quit.
+    @Published private(set) var isGameOver = false
+
+    /// Campaign levels enforce their own cap; free play uses the optional setting.
+    var mistakeCap: Int? {
+        if let level = activeLevel { return level.mistakeLimit }
+        return limitMistakes ? mistakeLimit : nil
+    }
+
     // MARK: Stored result of the last finished game (for CompletionView)
     @Published private(set) var lastSession: GameSession?
 
@@ -71,10 +85,11 @@ final class GameViewModel: ObservableObject {
     var hasResumableGame: Bool { store.loadActiveGame() != nil }
 
     /// Difficulty and elapsed time of the saved game, for the home screen's Continue card.
-    var savedGameSummary: (difficulty: Difficulty, elapsed: String)? {
+    var savedGameSummary: (title: String, elapsed: String)? {
         guard let game = store.loadActiveGame() else { return nil }
         let m = game.elapsedSeconds / 60, s = game.elapsedSeconds % 60
-        return (game.difficulty, String(format: "%02d:%02d", m, s))
+        let title = game.levelID.map { "Level \($0)" } ?? game.difficulty.title
+        return (title, String(format: "%02d:%02d", m, s))
     }
 
     var isGiven: [Bool] { puzzle.map { $0 != 0 } }
@@ -101,10 +116,25 @@ final class GameViewModel: ObservableObject {
 
     func startNewGame(_ difficulty: Difficulty) {
         let generated = SudokuEngine.generatePuzzle(targetClues: difficulty.targetClues)
+        activeLevel = nil
         self.difficulty = difficulty
-        puzzle = generated.puzzle
-        solution = generated.solution
-        values = generated.puzzle
+        beginBoard(puzzle: generated.puzzle, solution: generated.solution)
+    }
+
+    /// Starts (or restarts) a campaign level. The fixed seed yields the same puzzle every time.
+    func startLevel(_ level: CampaignLevel) {
+        var rng = SeededGenerator(seed: level.seed)
+        let generated = SudokuEngine.generatePuzzle(targetClues: level.targetClues, using: &rng)
+        activeLevel = level
+        difficulty = level.difficulty
+        progression.recordAttempt(level.id)
+        beginBoard(puzzle: generated.puzzle, solution: generated.solution)
+    }
+
+    private func beginBoard(puzzle: [Int], solution: [Int]) {
+        self.puzzle = puzzle
+        self.solution = solution
+        values = puzzle
         notes = Array(repeating: [], count: 81)
         selectedIndex = nil
         isNotesMode = false
@@ -112,14 +142,22 @@ final class GameViewModel: ObservableObject {
         hintsUsed = 0
         elapsedSeconds = 0
         isPaused = false
+        isGameOver = false
         undoStack.removeAll()
         screen = .game
         persistActiveGame()
         startTimer()
     }
 
+    /// Restarts the current game: same seed for a level, a fresh puzzle for free play.
+    func retry() {
+        if let level = activeLevel { startLevel(level) } else { startNewGame(difficulty) }
+    }
+
     func resumeSavedGame() {
         guard let game = store.loadActiveGame() else { return }
+        activeLevel = game.levelID.flatMap { CampaignCatalog.level($0) }
+        isGameOver = false
         difficulty = game.difficulty
         puzzle = game.puzzle
         solution = game.solution
@@ -150,7 +188,7 @@ final class GameViewModel: ObservableObject {
     }
 
     func enter(_ digit: Int) {
-        guard let idx = selectedIndex, !isGiven[idx], !isPaused else { return }
+        guard let idx = selectedIndex, !isGiven[idx], !isPaused, !isGameOver else { return }
         recordUndo(idx)
 
         if isNotesMode {
@@ -175,7 +213,7 @@ final class GameViewModel: ObservableObject {
     }
 
     func erase() {
-        guard let idx = selectedIndex, !isGiven[idx], !isPaused else { return }
+        guard let idx = selectedIndex, !isGiven[idx], !isPaused, !isGameOver else { return }
         recordUndo(idx)
         values[idx] = 0
         notes[idx].removeAll()
@@ -185,7 +223,7 @@ final class GameViewModel: ObservableObject {
     func toggleNotesMode() { isNotesMode.toggle() }
 
     func undo() {
-        guard let last = undoStack.popLast() else { return }
+        guard !isGameOver, let last = undoStack.popLast() else { return }
         values[last.index] = last.value
         notes[last.index] = last.notes
         persistActiveGame()
@@ -194,7 +232,7 @@ final class GameViewModel: ObservableObject {
     /// Reveals the correct value for the selected empty cell (or, if none is selected,
     /// the first empty cell). Counts toward the hint tally and lowers the final score.
     func useHint() {
-        guard !isPaused else { return }
+        guard !isPaused, !isGameOver else { return }
         let target = selectedIndex.flatMap { isGiven[$0] || values[$0] == solution[$0] ? nil : $0 }
             ?? firstUnsolvedIndex()
         guard let idx = target else { return }
@@ -209,7 +247,7 @@ final class GameViewModel: ObservableObject {
     }
 
     func togglePause() {
-        guard screen == .game, !isSolved else { return }
+        guard screen == .game, !isSolved, !isGameOver else { return }
         isPaused.toggle()
         isPaused ? stopTimer() : startTimer()
     }
@@ -233,19 +271,47 @@ final class GameViewModel: ObservableObject {
         store.save(session)
         store.clearActiveGame()
         lastSession = session
+        lastReward = grantRewards(seconds: elapsedSeconds)
         screen = .completion
+    }
+
+    /// Computes stars/XP/coins for the finished game, updates progression, and
+    /// reports newly reached ranks and unlocked skins.
+    private func grantRewards(seconds: Int) -> RewardSummary {
+        let oldLevel = progression.profile.level
+        let oldRank = progression.profile.rank
+        var stars: Int?
+        var firstClear = false
+        if let level = activeLevel {
+            let earned = RewardCalculator.stars(level: level, seconds: seconds,
+                                                hints: hintsUsed, mistakes: mistakes)
+            firstClear = !progression.progress(for: level.id).isCompleted
+            progression.recordCompletion(levelID: level.id, seconds: seconds, stars: earned)
+            stars = earned
+        }
+        var summary = RewardCalculator.summary(level: activeLevel, difficulty: difficulty,
+                                               stars: stars, hints: hintsUsed,
+                                               mistakes: mistakes, isFirstClear: firstClear)
+        progression.award(xp: summary.xp, coins: summary.coins)
+        summary.unlockedSkins = progression.refreshSkinUnlocks()
+        summary.oldPlayerLevel = oldLevel
+        summary.newPlayerLevel = progression.profile.level
+        let newRank = progression.profile.rank
+        summary.newRank = newRank != oldRank ? newRank : nil
+        if stars == 3 || summary.leveledUp {
+            UIImpactFeedbackGenerator(style: .heavy).impactOccurred()
+        }
+        return summary
     }
 
     private func registerMistakeIfNeeded(at idx: Int, digit: Int) {
         guard digit != solution[idx] else { return }
         mistakes += 1
         UINotificationFeedbackGenerator().notificationOccurred(.error)
-        if limitMistakes && mistakes >= mistakeLimit {
+        if let cap = mistakeCap, mistakes >= cap {
             stopTimer()
-            activeAlert = GameAlert(
-                title: "Out of moves",
-                message: "You reached \(mistakeLimit) mistakes. Start a new game to try again."
-            )
+            isGameOver = true
+            store.clearActiveGame()
         }
     }
 
@@ -270,7 +336,7 @@ final class GameViewModel: ObservableObject {
     }
 
     private func persistActiveGame() {
-        guard screen == .game, !isSolved else { return }
+        guard screen == .game, !isSolved, !isGameOver else { return }
         let game = ActiveGame(
             difficulty: difficulty,
             puzzle: puzzle,
@@ -279,7 +345,8 @@ final class GameViewModel: ObservableObject {
             notes: notes.map { Array($0).sorted() },
             elapsedSeconds: elapsedSeconds,
             mistakes: mistakes,
-            hintsUsed: hintsUsed
+            hintsUsed: hintsUsed,
+            levelID: activeLevel?.id
         )
         store.saveActiveGame(game)
     }
@@ -290,7 +357,7 @@ final class GameViewModel: ObservableObject {
         timerCancellable = Timer.publish(every: 1, on: .main, in: .common)
             .autoconnect()
             .sink { [weak self] _ in
-                guard let self, self.screen == .game, !self.isPaused, !self.isSolved else { return }
+                guard let self, self.screen == .game, !self.isPaused, !self.isSolved, !self.isGameOver else { return }
                 self.elapsedSeconds += 1
                 if self.elapsedSeconds % 10 == 0 { self.persistActiveGame() }
             }
