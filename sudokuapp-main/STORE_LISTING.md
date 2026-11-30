@@ -8,7 +8,7 @@ the gitignored `.env`; this file holds the public-facing copy and asset location
 | Field | Value |
 |---|---|
 | App name | Sudoku |
-| Bundle ID | `com.tertiaryinfotech.sudokuapp` |
+| Bundle ID | `com.marvinhische.sudokuapp` |
 | Team | Tertiary Infotech (`GU9WTSTX9M`) |
 | Apple account | angchewhoe@gmail.com / Chew Hoe Ang |
 | Platform | iOS 16+, iPhone only (portrait) |
